@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>万相台数据分析</title>
+<script>try{var t=localStorage.getItem('wxt_theme_v1');if(t==='dark'||t==='eye')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">JC</div>
+    <div class="brand-text">
+      <div class="brand-title">万相台数据分析<span class="brand-sign">此软件由娄建超制作，仅供内部使用</span></div>
+      <div class="brand-sub" id="dsSummary">正在加载数据…</div>
+    </div>
+  </div>
+  <button class="notebook-btn" id="notebookBtn" title="私人记事本">私人记事本</button>
+  <div class="shop-switch" id="shopSwitch">
+    <button class="shop-current" id="shopCurrent" title="切换店铺">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg>
+      <span id="shopName">默认店铺</span><span class="shop-caret">▾</span>
+    </button>
+    <div class="shop-pop hidden" id="shopPop">
+      <div class="shop-pop-head">切换店铺</div>
+      <div id="shopList" class="shop-list"></div>
+      <div class="shop-pop-actions">
+        <button class="btn sm" id="shopCompare">对比全部店铺</button>
+        <button class="btn sm primary" id="shopAdd">＋ 新建店铺</button>
+      </div>
+    </div>
+  </div>
+  <nav class="nav" id="nav">
+    <button data-view="overview">总览</button>
+    <button data-view="ai">AI分析</button>
+    <button data-view="drill" class="active">推广分析</button>
+    <button data-view="ranking">排行榜</button>
+    <button data-view="focus">重点关注</button>
+    <button data-view="import">数据导入</button>
+    <button data-view="categories">商品分类</button>
+    <button data-view="help">使用说明</button>
+    <button class="nav-gear" id="roiCfgBtn" title="指标口径设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+    </button>
+    <button class="nav-gear" id="aiSettingsBtn" title="AI 设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.7 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.1 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.14.5.6.9 1.12 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main">
+  <section id="view-overview" class="view hidden"></section>
+  <section id="view-ai" class="view hidden"></section>
+  <section id="view-drill" class="view"></section>
+  <section id="view-ranking" class="view hidden"></section>
+  <section id="view-shops" class="view hidden"></section>
+  <section id="view-focus" class="view hidden"></section>
+  <section id="view-import" class="view hidden"></section>
+  <section id="view-categories" class="view hidden"></section>
+</main>
+
+<div id="helpModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>使用说明</h2>
+      <button class="icon-btn" id="helpClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <h3>这是什么</h3>
+      <p>把万相台的推广报表整理成一个可以逐层点开、每层都能搜索的分析工具。数据只保存在你自己电脑的浏览器里，不会上传。</p>
+      <h3>多店铺（重要）</h3>
+      <p>顶栏左侧的店铺按钮可切换店铺。每个店铺的报表、分类、商品归属、毛利/退款口径、关注计划、附件都<b>完全独立</b>，互不干扰。导入数据前请先确认当前店铺是哪一家（数据导入页顶部会显示）。</p>
+      <ul>
+        <li><b>切换店铺：</b>点顶栏店铺名 → 在列表里点目标店铺。</li>
+        <li><b>新建/重命名/删除：</b>在同一个下拉里点「＋ 新建店铺」，或每个店铺右侧的 ✎ / × 。删除会连同该店铺全部数据一起删除，不可恢复。</li>
+        <li><b>备份：</b>换电脑或换浏览器请用「数据导入 → 备份全部店铺」，它包含所有店铺；「备份当前店铺」只导出一家。恢复时直接拖入对应 JSON 即可自动识别。</li>
+      </ul>
+      <h3>日常怎么用</h3>
+      <ol>
+        <li><b>导入数据：</b>打开「数据导入」，把新下载的报表 CSV 或《产品名称ID对照表》xlsx 直接拖进框里。工具会自动识别报表类型、按「日期+场景+计划+主体+单元」去重合并，重复导入同一张表会用新数据覆盖旧数据。计划报表（没有主体ID）也可以导入，主要用于补充超级短视频等计划数据；与已有商品明细重复的计划行会自动跳过。</li>
+        <li><b>总览：</b>「总览」顶部可选 全部 / 近7天 / 近15天 / 近30天 / 日 / 自定义（日可用左右箭头切换）。选「全部」按天逐行展示各营销场景花费占比（最近日期在最上面）；选其他区间会汇总成一条整体比例图。点彩色条会带着对应日期和场景进入推广分析。</li>
+        <li><b>看数据：</b>「推广分析」顺序为：商品种类 → 宝贝ID →（场景名字）→ 计划ID → 按日期明细；统计区间固定在页面顶部，可选近7天 / 近15天 / 近30天 / 日 / 周 / 自定义，「日」默认昨日、「周」默认最近一个完整自然周（周一~周日），选中后可用两侧箭头逐天 / 逐周切换。各页面点表头排序、筛选、切标签、换统计区间后，会保持当前滚动位置，不会跳回顶部；表格列多且页面较长时，页面底部会固定显示一条横向滚动条，不用拉到表格底部就能左右拖动。右上角搜索框可按商品种类 / 宝贝ID / 计划ID / 计划名字 / 单元ID 跨维度搜索，点结果直接跳到对应页面。商品种类和宝贝ID页会显示花费占比，以及生意参谋的链接支付金额、成功退款金额、链接净支付金额、链接开支占比和跳出率（按导入文件的周期匹配显示）。计划ID页的「花费」「总成交金额」「投入产出比」数值后面直接带环比（箭头+百分比，上涨红色、下跌绿色，悬停显示环比增长/下降幅度，合计行同样显示整体环比）。商品种类列和计划归属列标题旁有漏斗筛选按钮；计划ID页可给每个计划设置归属（拉新/收割/人群纠偏），表头上方显示各归属的花费合计与占比；☆ 星标计划会汇总到「重点关注」页。面包屑左侧的返回按钮可回到上一级。</li>
+        <li><b>重点关注 / 异常预警：</b>「重点关注」页可按与推广分析一致的统计区间汇总计划指标，表头可点击排序；计划ID列带复制按钮，每行可点 ☆ 加入关注、点「屏蔽」不再显示。切到「异常预警」标签，条件完全自定义：选指标（加购成本、咨询成本、成交成本、投产比、真实投产比、保本投产比、花费、平均点击花费、点击率、点击转化率、展现量、点击量、总购物车数、旺旺咨询量、总成交金额、总成交笔数）、选比较方式（大于 / 小于 / 环比涨超 / 环比跌超）、填阈值；可添加多条并分别启用，启用条件需同时满足；还可按品类、计划归属筛选。每条异常计划可直接「诊断」或「屏蔽」。条件区三列平铺，新添加的条件从左到右自动排布。</li>
+        <li><b>目标预算：</b>在「重点关注 → 目标预算」设置月度或活动期目标：选目标类型（月度 / 活动期），填周期和名称；目标项可选店铺（全店）、品类或计划归属，分别填目标GMV、花费上限、目标ROI、利润目标（留空或 0 表示不考核）。下方自动显示实际值、完成率、剩余预算、建议日预算（剩余预算 ÷ 剩余天数）和状态提醒（超支、花费偏快/滞后、GMV 滞后/达标、ROI 偏低等）。「大促节点」可添加活动日期，按今天自动显示倒计时。</li>
+        <li><b>关停计划与优化操作：</b>在「推广分析」计划ID页/单元页、重点关注、异常预警中点击「屏蔽」，该计划或单元会被隐藏不再显示（仅隐藏显示，不影响统计口径和合计）；到「重点关注 → 关停计划」标签页可查看所有已屏蔽的计划和单元，点「取消屏蔽」恢复显示。计划表格中的「优化操作」列可直接填写操作记录（自动保存），「重点关注 → 优化操作」标签页集中查看所有有记录的计划：可填「操作日期」（新填记录默认当天），自动对比操作前3天/7天与操作后3天/7天的真实投产比、花费、成交变化，给出「有效 / 持平 / 变差」提示。</li>
+        <li><b>排行榜：</b>顶部「排行榜」页分 9 个分页：商品排行（按宝贝ID）、计划排行（按计划ID）、单元排行（按单元ID，仅含单元级报表的计划）、渠道排行（按营销渠道/场景）、短视频排行（内容报表/短视频场景，按主体ID）、<b>关键词排行</b>（来自关键词报表，到单元级；可切换按词根/按关键词汇总，看花费、投产比、加购成本等；「导出否词候选」导出所选区间内有花费但无成交的关键词）、<b>人群排行</b>（来自人群报表，按人群名称对比花费、投产比、加购成本等）、<b>创意排行</b>（来自创意报表，重点对比点击率、加购率、加购成本）、<b>地域排行</b>（来自地域报表，按商品种类合并各计划的地域数据，每个品类一张省份热力图，右上角可切换着色指标：按投产比 / 按花费 / 按成交金额 / 按点击率 / 按加购率 / 按加购成本 / 按成交成本 / 按咨询成本；头部显示整体点击率、加购率、加购成本、成交成本、咨询成本；点击省份可下钻查看市级明细表；并给出加投/收缩建议）。各分页都显示花费、花费占比、成交金额、投产比、真实/保本投产比、盈利判断等；「只看亏损」规则：有花费但无成交（投产为 0）或真实投产比低于保本线都算亏损；统计区间与推广分析一致（近7天 / 近15天 / 近30天 / 日 / 周 / 自定义，日/周可用箭头切换）；支持搜索、点表头排序、导出 CSV；商品排行还支持按品类、生命周期筛选。</li>
+        <li><b>关键词 / 人群 / 创意 / 地域报表：</b>把这 4 种万相台报表直接用「数据导入」拖进来即可自动识别（关键词报表按 日期+场景+计划+单元+词 去重，人群报表按 人群名字，创意报表按 创意ID/创意名字，地域报表按 日期+场景+计划+省+市 合并并忽略无活动行），分别进入排行榜的「关键词排行 / 人群排行 / 创意排行 / 地域排行」；导入记录里点「清除」会同时移除对应数据。</li>
+        <li><b>数据质检：</b>「数据导入」页底部的数据质检会自动检查当前店铺：日期是否缺失、未分类商品（可一键去分类，或按自动分类规则一键处理）、有展现/点击但花费为 0 的异常行、有花费但成交为 0 的计划（按花费列前 3）。</li>
+        <li><b>店铺对比：</b>点顶栏店铺名下拉里「对比全部店铺」进入店铺对比页，并排看各店铺的花费、计划成交金额、计划投产比、各店铺总花费占比、店铺成交金额 / 店铺退款金额 / 店铺净成交金额 / 店铺开支占比（来自生意参谋商品表，规则同宝贝ID页：近7/15/30天按周期长度匹配，全部取每个商品最晚一份），以及目标完成率（取自各店铺「目标预算」的全店目标，成交金额按生意参谋净成交金额，无生意参谋数据时退回报表成交金额）。支持全部 / 近7天 / 近15天 / 近30天和导出 CSV；点击店铺行直接进入该店铺的推广分析。</li>
+        <li><b>搜索：</b>每一层顶部都有搜索框，输入 ID 或名称的一部分即可筛选。</li>
+        <li><b>改分类与定位：</b>「商品分类」页有三个标签：商品分类里可给商品设置「商品种类」和「链接定位」（都可新建；种类/定位后的小 × 可删除）；生命周期标签可给商品标记新品/潜力/爆品/清仓，用于分层分析；计划归属标签可按计划ID维护归属（拉新/收割等），支持新建和删除归属类型。这些设置会保存在本机缓存里，之后导入新报表会自动沿用。表头漏斗筛选支持搜索和勾选多个。<b>自动分类规则：</b>在商品分类页上方点「＋ 添加规则」，设置「商品名称包含关键词 → 归入某个种类」，之后导入新报表会自动给未分类商品归类，也可点「应用规则」处理当前未分类商品。<b>批量导入毛利率/退款率：</b>点「批量导入毛利率/退款率」，选择 Excel/CSV（列：主体ID或宝贝ID、毛利率%、退款率%，填 30、30% 或 0.3 均可），一次更新所有商品的盈利口径；导入记录里可清除并回退。</li>
+        <li><b>撤销导入：</b>「最近导入记录」每条后面有「清除」按钮，可删掉该文件的导入记录；报表会同时移除它导入的数据行，对照表会回退它改过的分类。</li>
+        <li><b>私人记事本：</b>页面左侧悬浮的「私人记事本」按钮可打开记事浮窗，支持加粗、颜色、字号等简单排版；拖动标题栏可移动，拖右下角调整大小，点图钉可置顶固定（点击页面其他位置不收起）。点击面板外空白处自动保存。</li>
+      </ol>
+      <h3>指标口径</h3>
+      <p>汇总行不是简单加总比率，而是用合计后的基础数重新计算。所有比率口径如下：</p>
+      <ul>
+        <li>点击率 = 点击量 ÷ 展现量</li>
+        <li>平均点击花费 = 花费 ÷ 点击量</li>
+        <li>加购成本 = 花费 ÷ 总购物车数；加购率 = 总购物车数 ÷ 点击量</li>
+        <li>咨询成本 = 花费 ÷ 旺旺咨询量</li>
+        <li>投入产出比 = 总成交金额 ÷ 花费</li>
+        <li>总成交成本 = 花费 ÷ 总成交笔数；点击转化率 = 总成交笔数 ÷ 点击量</li>
+        <li>花费占比 = 该行花费 ÷ 当前列表花费合计（合计行恒为 100%）</li>
+      </ul>
+      <p>人群报表没有「总成交笔数」，按点击转化率 × 点击量推算。选择近7天/近15天/近30天、自定义或单日区间时，KPI 卡片显示与上一个等长周期的环比：上涨红色、下降绿色；「全部」不显示环比。「分周趋势」每 7 个有数据的日期为一段，旁边可切换「分日趋势」（最近 14 天每天一根柱），波动率为 ROI 的变异系数（&gt;50% 视为波动大）。</p>
+      <h3>真实投产比（盈利口径）</h3>
+      <p>平台投产比只反映收入效率，不等于利润。真实投产比与保本投产比默认显示在报表和「重点关注」中（列名带 *）：</p>
+      <ul>
+        <li>真实投产比 = 成交金额 ×(1 − 退款率) × 毛利率 ÷ 花费</li>
+        <li>保本投产比 = 成交金额 ÷ 贡献毛利（平台投产比高于它才算真正盈利）</li>
+      </ul>
+      <p><b>按商品单独设置：</b>在「商品分类」页的「毛利率% / 退款率%」列里给每个商品填值，不同品类可用不同口径；留空则沿用全局默认。多处商品汇总时按各自成交金额加权计算，因此一个计划包含多个毛利商品时，真实投产比会自动加权。</p>
+      <p><b>全局默认口径：</b>点顶部右上角的「指标口径设置」（折线图图标）可填全局毛利率与退款率（默认 30% / 10%，仅为示例）。商品级设置优先于全局。例如毛利率 30%、退款率 10%，保本投产比约 3.70。所有设置只保存在本机浏览器，AI 对话也会据此判断盈利。</p>
+      <h3>单元体检与诊断</h3>
+      <p>「推广分析」下钻到「计划ID」后，若计划含单元数据，可继续进入「单元」层：点击率/转化率/点击花费三列会与该计划的均值对比，偏离超过 30% 会标色（对点击花费，偏高才是差）。「重点关注 → 异常预警」可对每个异常计划点「诊断」，按范围→入口→点击→转化→环境→设置六步做环比分解并给出结论；「预算建议」标签按相邻等长周期估算边际投产比（成交增量÷花费增量），辅助判断下一元预算投到哪里，每行也可点 ☆ 加入重点关注。以上阈值与边际值均为估算，仅供参考。</p>
+      <h3>AI 分析</h3>
+      <p>点右上角齿轮，「模型」标签可添加多个 AI 服务商配置：选协议（OpenAI 兼容 / Anthropic Messages / Google Gemini），填写 API 地址、API Key，点「检测模型」读取模型列表并选择模型，保存后即可在「AI分析」里对话；底部模型按钮可直接切换当前使用的模型。「通用」标签可切换外观主题（浅色 / 深色 / 护眼）和设置全局毛利率/退款率。AI 会自动带上当前报表的数据概况；接口 Key 只保存在本机浏览器，设置页可一键清除。</p>
+      <p>「一键复盘」会按固定模板生成复盘报告（结论 / 异常 / 原因 / 动作清单），报告下方有「复制报告」和「导出 Markdown」按钮。AI 回复会按 Markdown 排版显示（标题、列表、表格、加粗、引用）。</p>
+      <p>输入框输入「@」可以从菜单里精确引用某份已导入报表或附件，AI 会按该报表的数据回答。输入框左侧「+」可添加文件或图片（与报表数据同库存放），添加后会自动插入 @ 引用；图片需要所选模型支持看图。</p>
+      <p>「技能」按钮可导入技能：单个 SKILL.md / Markdown 文件，或包含 SKILL.md 的 .zip / .skill 压缩包。点一下技能启用（蓝色勾选），之后每次对话都会把该技能说明发给 AI；再点一下取消启用，技能保存在本机浏览器。本工具没有命令、文件系统等执行能力，若模型尝试发起命令调用会被自动过滤并提示。</p>
+      <h3>数据说明</h3>
+      <p>「货品全站推广」和「人群推广」报表本身没有单元数据，计划ID页的「单元ID」列会显示「（无）」；没有宝贝ID 的计划级报表会在「宝贝ID」层以「（计划级汇总）」一行展示。</p>
+      <p class="modal-sign">此软件由娄建超制作，仅供内部使用。</p>
+    </div>
+  </div>
+</div>
+
+<div id="importGuideModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>导入报表说明书</h2>
+      <button class="icon-btn" id="importGuideClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <p>在万相台 / 生意参谋后台按下表导出报表后，直接把文件拖进「数据导入」即可，工具会自动识别类型并去重合并（可一次拖多个文件，CSV、XLSX 均可）。「日期范围」按需要选择，「时间粒度」统一选「分天」，「数据指标」统一选「全部数据指标」。</p>
+      <table class="md-table guide-table">
+        <thead><tr><th>报表类型</th><th>下载路径</th><th>下载报表选项</th></tr></thead>
+        <tbody>
+          <tr><td><b>计划报表</b></td><td>万相台 → 报表 → 计划报表</td><td>日期范围：根据需求选择<br>时间粒度：分天<br>数据指标：全部数据指标</td></tr>
+          <tr><td><b>商品报表</b></td><td>万相台 → 报表 → 商品报表</td><td>维度：计划<br>日期范围：根据需求选择<br>时间粒度：分天<br>数据指标：全部数据指标</td></tr>
+          <tr><td><b>单元报表</b></td><td>万相台 → 报表 → 单元报表</td><td>维度：计划<br>日期范围：根据需求选择<br>时间粒度：分天<br>数据指标：全部数据指标</td></tr>
+          <tr><td><b>内容报表</b></td><td>万相台 → 报表 → 内容报表</td><td>维度：计划<br>日期范围：根据需求选择<br>时间粒度：分天<br>数据指标：全部数据指标</td></tr>
+          <tr><td><b>人群报表</b></td><td>万相台 → 报表 → 人群报表</td><td>维度：主体、计划、单元<br>日期范围：根据需求选择<br>时间粒度：分天<br>数据指标：全部数据指标</td></tr>
+          <tr><td><b>地域报表</b></td><td>万相台 → 报表 → 地域报表</td><td>维度：城市、计划<br>日期范围：根据需求选择<br>时间粒度：分天<br>地域粒度：城市<br>数据指标：全部数据指标</td></tr>
+          <tr><td><b>关键词报表</b></td><td>万相台 → 报表 → 关键词报表</td><td>维度：计划、单元<br>日期范围：根据需求选择<br>时间粒度：分天<br>数据指标：全部数据指标</td></tr>
+          <tr><td><b>创意报表</b></td><td>万相台 → 报表 → 创意报表</td><td>维度：计划<br>日期范围：根据需求选择<br>时间粒度：分天<br>数据指标：全部数据指标<br>数据粒度：创意粒度报表</td></tr>
+          <tr><td><b>生意参谋商品报表</b></td><td>生意参谋 → 商品</td><td>日期范围：7天、30天</td></tr>
+        </tbody>
+      </table>
+      <p class="hint-line" style="margin-top:10px">另外还支持：《产品名称ID对照表》xlsx（列：主体ID、商品种类）用于商品分类；本工具备份 JSON（单店铺或全部店铺）用于恢复数据。</p>
+    </div>
+  </div>
+</div>
+
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-card settings-card">
+    <div class="modal-head">
+      <h2>设置</h2>
+      <button class="icon-btn" id="settingsClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body settings-body">
+      <div class="settings-tabs" id="settingsTabs">
+        <button class="settings-tab" id="settingsTabGeneral" data-stab="general">通用</button>
+        <button class="settings-tab" id="settingsTabModels" data-stab="models">模型</button>
+      </div>
+      <div class="settings-pane" id="stab-general">
+        <div class="settings-section">
+          <div class="settings-section-title">外观</div>
+          <div class="theme-options" id="themeOptions">
+            <button type="button" class="theme-opt" data-theme-set="light"><span class="theme-swatch light"></span><span>浅色</span></button>
+            <button type="button" class="theme-opt" data-theme-set="dark"><span class="theme-swatch dark"></span><span>深色</span></button>
+            <button type="button" class="theme-opt" data-theme-set="eye"><span class="theme-swatch eye"></span><span>护眼</span></button>
+          </div>
+          <div class="hint-line" style="margin-top:8px">切换后立即生效并记住选择。</div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-section-title">指标口径</div>
+          <p class="hint-line" style="margin-bottom:12px">这里是<b>全局默认口径</b>；若某商品在「商品分类」页单独设了毛利率/退款率，则以商品级为准。真实投产比用于判断投放是否真正盈利，设置只保存在本机浏览器。</p>
+          <div class="form-row">
+            <label>毛利率（%）</label>
+            <input id="roiMargin" type="number" min="0" max="100" step="0.5" placeholder="例如 30">
+            <div class="hint-line">贡献毛利 = 成交金额 × (1 − 退款率) × 毛利率。保本投产比 = 1 ÷ 毛利率。</div>
+          </div>
+          <div class="form-row">
+            <label>退款率（%）</label>
+            <input id="roiRefund" type="number" min="0" max="100" step="0.5" placeholder="例如 10">
+            <div class="hint-line">按成交金额估算退款后的净成交。填 0 表示不做退款修正。</div>
+          </div>
+          <div class="modal-actions" style="justify-content:flex-start">
+            <button class="btn" id="roiCfgReset">重置</button>
+            <button class="btn primary" id="roiCfgSave">保存口径</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-section-title">打包分发</div>
+          <p class="hint-line" style="margin-bottom:12px">清空本机保存的<b>店铺数据</b>（报表、导入记录、商品分类、口径缓存、记事本、AI 模型配置与对话），生成一份空白数据，方便直接复制文件夹发人。会<b>自动先下载一份完整备份</b>，之后可用下方「恢复」找回。</p>
+          <div class="modal-actions" style="justify-content:flex-start">
+            <button class="btn danger" id="pkgClearBtn">一键清空（打包版）</button>
+            <button class="btn" id="pkgRestoreBtn">恢复清空前数据</button>
+          </div>
+          <input type="file" id="pkgRestoreFile" accept=".json" class="hidden">
+          <div class="hint-line" id="pkgStatus" style="margin-top:10px"></div>
+        </div>
+      </div>
+      <div class="settings-pane hidden" id="stab-models"></div>
+    </div>
+  </div>
+</div>
+
+<div id="aiPromptModal" class="modal hidden">
+  <div class="modal-card" style="width:min(520px,100%)">
+    <div class="modal-head">
+      <h2>新建快捷提示词</h2>
+      <button class="icon-btn" id="aiPromptClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <textarea id="aiPromptContent" maxlength="20000" placeholder="提示词内容" class="prompt-textarea"></textarea>
+        <div class="prompt-counter"><span id="aiPromptCount">0</span> / 20000</div>
+      </div>
+      <div class="form-row">
+        <input id="aiPromptName" maxlength="80" placeholder="快捷提示词名称">
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="aiPromptCancel">取消</button>
+        <button class="btn primary" id="aiPromptSave">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="shopRenameModal" class="modal hidden">
+  <div class="modal-card" style="width:min(420px,100%)">
+    <div class="modal-head">
+      <h2>重命名店铺</h2>
+      <button class="icon-btn" id="shopRenameClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>店铺名称</label>
+        <input id="shopRenameInput" maxlength="40" placeholder="例如：XX旗舰店">
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="shopRenameCancel">取消</button>
+        <button class="btn primary" id="shopRenameSave">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="notebookPanel" class="notebook-panel hidden">
+  <div class="nb-head" id="nbHead">
+    <button class="icon-btn nb-pin" id="nbPin" type="button" title="置顶固定" aria-label="置顶固定">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5h5l-.9 5.4 3.4 3.4H6L9.4 8.9z"/><path d="M12 12.3V20.5"/></svg>
+    </button>
+    <span class="nb-hint" id="nbHint">点击面板外空白处自动保存</span>
+    <button class="icon-btn nb-close" id="notebookClose" title="关闭">×</button>
+  </div>
+  <div class="nb-toolbar" id="nbToolbar">
+    <button type="button" class="nb-tool" data-cmd="bold" title="加粗"><b>B</b></button>
+    <button type="button" class="nb-tool" data-cmd="italic" title="斜体"><i>I</i></button>
+    <button type="button" class="nb-tool" data-cmd="underline" title="下划线"><u>U</u></button>
+    <button type="button" class="nb-tool" data-cmd="strikeThrough" title="删除线"><s>S</s></button>
+    <span class="nb-sep"></span>
+    <label class="nb-color" title="字体颜色">A<input type="color" id="nbForeColor" value="#2563eb"></label>
+    <label class="nb-color" title="背景高亮">▮<input type="color" id="nbHiliteColor" value="#ffe58a"></label>
+    <span class="nb-sep"></span>
+    <select id="nbFontSize" title="字号">
+      <option value="">字号</option>
+      <option value="2">小</option>
+      <option value="3">正常</option>
+      <option value="4">中</option>
+      <option value="5">大</option>
+      <option value="6">特大</option>
+    </select>
+    <span class="nb-sep"></span>
+    <button type="button" class="nb-tool" data-cmd="insertUnorderedList" title="无序列表">• 列表</button>
+    <button type="button" class="nb-tool" data-cmd="insertOrderedList" title="有序列表">1. 列表</button>
+    <button type="button" class="nb-tool" data-cmd="removeFormat" title="清除格式">清除格式</button>
+  </div>
+  <div class="nb-editor" id="nbEditor" contenteditable="true" spellcheck="false" data-placeholder="随手记点什么…"></div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="data/seed.js"></script>
+<script src="data/prompts.js"></script>
+<script src="app.core.js"></script>
+<script src="app.drill.js"></script>
+<script src="app.ai.js"></script>
+<script src="app.notes.js"></script>
+<script src="app.pages.js"></script>
+</body>
+</html>
